@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ball Bounce Game</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #15152b;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            color: #00e5ff;
+        }
+
+        canvas {
+            background: #222244;
+            border: 3px solid #00e5ff;
+            border-radius: 10px;
+            display: block;
+            margin: 20px auto;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #00e5ff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎮 Ball Bounce Game</h1>
+    <h3>Score: <span id="score">0</span></h3>
+
+    <canvas id="game" width="400" height="500"></canvas>
+
+    <p>Use LEFT and RIGHT arrow keys to move.</p>
+    <button onclick="restartGame()">Restart Game</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let ball, paddle, score, gameOver;
+let left = false;
+let right = false;
+
+function restartGame() {
+    ball = { x: 200, y: 150, dx: 3, dy: 3, radius: 10 };
+    paddle = { x: 150, y: 460, width: 100, height: 12 };
+    score = 0;
+    gameOver = false;
+    document.getElementById("score").innerText = score;
+    draw();
+}
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") left = true;
+    if (e.key === "ArrowRight") right = true;
+});
+
+document.addEventListener("keyup", e => {
+    if (e.key === "ArrowLeft") left = false;
+    if (e.key === "ArrowRight") right = false;
+});
+
+function draw() {
+    if (gameOver) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Ball
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffcc00";
+    ctx.fill();
+    ctx.closePath();
+
+    // Paddle
+    ctx.fillStyle = "#00e5ff";
+    ctx.fillRect(paddle.x, paddle.y,
+                 paddle.width, paddle.height);
+
+    // Move paddle
+    if (left && paddle.x > 0) paddle.x -= 6;
+    if (right && paddle.x + paddle.width < canvas.width)
+        paddle.x += 6;
+
+    // Move ball
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+
+    // Wall collision
+    if (ball.x < ball.radius ||
+        ball.x > canvas.width - ball.radius) {
+        ball.dx *= -1;
+    }
+
+    if (ball.y < ball.radius) {
+        ball.dy *= -1;
+    }
+
+    // Paddle collision
+    if (
+        ball.dy > 0 &&
+        ball.y + ball.radius >= paddle.y &&
+        ball.y - ball.radius <= paddle.y + paddle.height &&
+        ball.x >= paddle.x &&
+        ball.x <= paddle.x + paddle.width
+    ) {
+        ball.dy = -Math.abs(ball.dy);
+        score++;
+        document.getElementById("score").innerText = score;
+    }
+
+    // Game over
+    if (ball.y > canvas.height) {
+        gameOver = true;
+        ctx.fillStyle = "white";
+        ctx.font = "30px Arial";
+        ctx.fillText("GAME OVER", 105, 240);
+        ctx.font = "18px Arial";
+        ctx.fillText("Click Restart to Play Again", 85, 275);
+        return;
+    }
+
+    requestAnimationFrame(draw);
+}
+
+restartGame();
+</script>
+
+</body>
+</html>
